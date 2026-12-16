@@ -105,13 +105,15 @@ fn main() {
 ## Behaviour
 
 - **URLs.** Absolute `http`/`https` URLs only. The scheme is lowercased; host
-  case and path/query/fragment are kept as given. Default path is `/`. Explicit
-  ports are kept (default port is still used for origin comparison). IPv6
-  literals must be bracketed (`http://[::1]:8080/`). Whitespace, control
-  characters, userinfo (`user@host`), empty/malformed hosts, bare IPv6, bad
-  ports and non-`http`/`https` schemes are rejected. Missing scheme gives
-  `MissingSchema`; another scheme gives `InvalidSchema(scheme)`; other malformed
-  URLs give `InvalidUrl`. An empty or malformed method also gives `InvalidUrl`.
+  case and path/query/fragment are kept as given after surrounding Unicode
+  whitespace is trimmed. Default path is `/`. Explicit ports are kept (default
+  port is still used for origin comparison). IPv6 literals must be bracketed
+  (`http://[::1]:8080/`). Whitespace or control characters inside a URL (ASCII
+  or Unicode, including non-breaking spaces), userinfo (`user@host`),
+  empty/malformed hosts, bare IPv6, bad ports and non-`http`/`https` schemes are
+  rejected. Missing scheme gives `MissingSchema`; another scheme gives
+  `InvalidSchema(scheme)`; other malformed URLs give `InvalidUrl`. An empty or
+  malformed method also gives `InvalidUrl`.
 - **Query parameters.** Encoded with `form_urlencoded` (space becomes `+`).
   Existing query strings stay first, new parameters follow (`?a=1&b=2`), and a
   repeated key is appended, never replaced. Parameters are inserted before the
@@ -189,12 +191,13 @@ cargo clippy --all-targets --all-features -- -D warnings
 cargo test --all-features
 ```
 
-The suite has 34 integration tests in `tests/request.rs` (14) and
-`tests/session.rs` (20) plus 4 doctests: URL parsing and errors, method
-validation, query encoding, headers, auth, bodies/JSON, response helpers, mock
-transport queue/handler/recording, session defaults and overrides, every
-redirect status and `Location` form, redirect limits, cross-origin
-`Authorization` stripping, validation errors and transport error propagation.
+The suite has 35 integration tests in `tests/request.rs` (15) and
+`tests/session.rs` (20) plus 4 doctests: URL parsing and errors (including
+Unicode whitespace rejection), method validation, query encoding, headers,
+auth, bodies/JSON, response helpers, mock transport queue/handler/recording,
+session defaults and overrides, every redirect status and `Location` form,
+redirect limits, cross-origin `Authorization` stripping, validation errors and
+transport error propagation.
 
 ## License
 

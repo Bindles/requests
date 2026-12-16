@@ -39,8 +39,9 @@
 //! # Behaviour
 //!
 //! - URLs must be absolute `http` or `https` URLs with a host. The scheme is
-//!   lowercased; the rest is kept as given. Whitespace and control characters
-//!   in URLs are rejected. Userinfo (`user@host`) is not supported.
+//!   lowercased; the rest is kept as given. Surrounding Unicode whitespace is
+//!   trimmed; whitespace and control characters inside a URL are rejected.
+//!   Userinfo (`user@host`) is not supported.
 //! - Query parameters are serialized with `form_urlencoded` (spaces become
 //!   `+`) and appended after any existing query string, before the fragment.
 //! - Header names and values are validated with the `http` crate. Control

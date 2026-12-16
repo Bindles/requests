@@ -24,8 +24,9 @@ pub(crate) struct Url {
 impl Url {
     /// Parse an absolute `http`/`https` URL.
     ///
-    /// Rejects empty input, whitespace and control characters, userinfo,
-    /// missing or malformed hosts, bad ports and non-`http`/`https` schemes.
+    /// Surrounding Unicode whitespace is trimmed. Internal whitespace or
+    /// control characters, userinfo, missing or malformed hosts, bad ports and
+    /// non-`http`/`https` schemes are rejected.
     pub fn parse(input: &str) -> Result<Url, RequestError> {
         let trimmed = input.trim();
         if trimmed.is_empty() {
@@ -33,7 +34,7 @@ impl Url {
         }
         if trimmed
             .chars()
-            .any(|ch| ch.is_ascii_whitespace() || ch.is_ascii_control() || ch == '\u{7f}')
+            .any(|ch| ch.is_whitespace() || ch.is_control() || ch == '\u{7f}')
         {
             return Err(RequestError::InvalidUrl(
                 "URL contains whitespace or control characters".to_string(),

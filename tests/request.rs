@@ -672,3 +672,25 @@ fn error_display_and_traits() {
         RequestError::InvalidSchema("http".to_string())
     );
 }
+
+#[test]
+fn url_rejects_internal_unicode_whitespace_and_trims_edges() {
+    for bad in [
+        "http://exa\u{00a0}mple.com/",
+        "http://example.com/a\u{00a0}b",
+        "http://example.com/a\u{2003}b",
+        "http://example.com/a\u{0085}b",
+    ] {
+        let error = Request::new("GET", bad).unwrap_err();
+        assert!(
+            matches!(error, RequestError::InvalidUrl(_)),
+            "bad={bad:?} error={error:?}"
+        );
+    }
+    let url = Request::new("GET", "\u{00a0}http://example.com/pad\u{2003}")
+        .unwrap()
+        .prepare()
+        .unwrap()
+        .url;
+    assert_eq!(url, "http://example.com/pad");
+}
