@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+#![warn(missing_docs)]
 //! HTTP request building, sessions, redirects and JSON decoding shaped like
 //! Python's `requests`, over a pluggable [`Transport`] trait.
 //!
